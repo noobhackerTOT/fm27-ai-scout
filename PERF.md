@@ -1,44 +1,27 @@
-# 性能记录（PERF）
+# 性能说明
 
-测量环境：Linux box，SQLite 快照约 82,897 名球员（同源真实 FM27 存档导入）。
-接口：`backend.db.query_players`，每位置 3 次取中位数，limit=50。
+## 排名查询（SQLite）
 
-## 基线（优化前）
+旧写法用 CASE 把 NULL 排到后面，会强制 TEMP B-TREE，用不上 idx_players_can_* 部分索引。
 
-| 位置 | total | 中位耗时 |
-|------|------:|--------:|
-| ALL | 74467 | 63.2 ms |
-| GK | 8430 | 229.2 ms |
-| CB | 17380 | 379.7 ms |
-| FB | 18575 | 393.7 ms |
-| DM | 23295 | 483.7 ms |
-| AM | 30657 | 677.7 ms |
-| ST | 15793 | 344.7 ms |
+现写法：
+- 降序：ORDER BY score_xx DESC（SQLite 下 NULL 已在后）
+- 升序：ORDER BY score_xx ASC NULLS LAST
 
-瓶颈：按具体位置筛选时，`playable_groups LIKE` 粗筛后把全部候选的 `data_json` 读进 Python 再排序分页。
+中位数（limit=50，含 COUNT，真实存档约 8.3 万球员）：
 
-## 改动
+| 位置 | 改前 CASE | 改后 | 约倍数 |
+|------|-----------|------|--------|
+| ALL  | ~47 ms    | ~11 ms | ~4× |
+| GK   | ~110 ms   | ~0.6 ms | ~180× |
+| CB   | ~108 ms   | ~0.9 ms | ~120× |
+| FB   | ~111 ms   | ~1.0 ms | ~110× |
+| DM   | ~112 ms   | ~1.1 ms | ~100× |
+| AM   | ~114 ms   | ~1.3 ms | ~85× |
+| ST   | ~110 ms   | ~0.9 ms | ~120× |
 
-物化 `score_{gk,cb,fb,dm,am,st}` 与 `can_*` 列，连接时回填旧快照；位置排名改为 `WHERE can_X=1 ORDER BY score_X LIMIT/OFFSET`，只解析当前页的 JSON。
-**未改**贡献分定义与 Study 13b 系数。
+姓名/俱乐部模糊搜索仍是 LIKE 全表扫描，约数十毫秒级，未上 FTS。
 
-## 优化后
+翻页请求可带 include_total=false 跳过 COUNT；前端缓存已看页并预取下一页。
 
-| 位置 | total | 中位耗时 | 相对基线 |
-|------|------:|--------:|--------:|
-| ALL | 74467 | 47.6 ms | ~1.3× |
-| GK | 8430 | 91.1 ms | ~2.5× |
-| CB | 17380 | 92.6 ms | ~4.1× |
-| FB | 18575 | 96.1 ms | ~4.1× |
-| DM | 23295 | 101.6 ms | ~4.8× |
-| AM | 30657 | 102.1 ms | ~6.6× |
-| ST | 15793 | 96.3 ms | ~3.6× |
-
-排名抽查（前锋 / 中后卫 / 门将前三）与优化前一致。
-
-## 尝试账本
-
-| Idea | Baseline → Result | Verdict | Why |
-|------|-------------------|---------|-----|
-| 物化位置分 + SQL 分页 | AM 678ms → 102ms | kept | 去掉全量 JSON 反序列化 |
-| （未做）前端虚拟列表 | — | skipped | 每页仅 50 行，非瓶颈 |
+排名前三未变（例：ST Haaland 21.14 / Mbappé 19.07 / Højlund 19.02；CB Gadou 17.56 / Khusanov 17.4 / Saliba 17.28）。

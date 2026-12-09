@@ -200,6 +200,7 @@ def players(
     dir: str = Query("desc", alias="dir"),
     offset: int = 0,
     limit: int = Query(50, ge=1, le=200),
+    include_total: bool = Query(True),
 ) -> dict[str, Any]:
     snap = _active_or_404()
     items, total = dbmod.query_players(
@@ -218,6 +219,7 @@ def players(
         sort_dir=dir,
         offset=offset,
         limit=limit,
+        include_total=include_total,
     )
     # 列表视图精简字段
     slim = [

@@ -331,6 +331,7 @@ def query_players(
     offset: int = 0,
     limit: int = 50,
     outfield_only_for_all: bool = True,
+    include_total: bool = True,
 ) -> tuple[list[dict], int]:
     """筛选 + 排序 + 分页。
 
@@ -396,12 +397,18 @@ def query_players(
     }
     col = sort_cols.get(sort_key, score_col)
     direction = "ASC" if sort_dir == "asc" else "DESC"
-    # SQLite：NULL 排后
-    order_sql = f"ORDER BY CASE WHEN {col} IS NULL THEN 1 ELSE 0 END, {col} {direction}"
+    # SQLite：DESC 默认 NULL 在后；ASC 用 NULLS LAST，才能走 score/can 部分索引，避免 TEMP B-TREE
+    if direction == "DESC":
+        order_sql = f"ORDER BY {col} DESC"
+    else:
+        order_sql = f"ORDER BY {col} ASC NULLS LAST"
 
-    total = conn.execute(
-        f"SELECT COUNT(*) AS c FROM players WHERE {where_sql}", params
-    ).fetchone()["c"]
+    if include_total:
+        total = conn.execute(
+            f"SELECT COUNT(*) AS c FROM players WHERE {where_sql}", params
+        ).fetchone()["c"]
+    else:
+        total = -1
 
     rows = conn.execute(
         f"""
