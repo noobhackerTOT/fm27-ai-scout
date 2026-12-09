@@ -1,0 +1,1498 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FM27 AI 球探 · 胜利贡献分析</title>
+<style>
+:root{
+  --paper:#f5f6f8; --list:#ffffff; --ink:#1b2a41; --text:#1b2a41; --muted:#5b6878; --line:#dde1e7; --line-soft:#e9ecf0;
+  --topbar:#1b2a41; --topbar-text:#d6dde8;
+  --board:#2f5d50; --board-line:rgba(255,255,255,.5); --board-deep:#264d42;
+  --steel:#3d6b99; --steel-soft:#e6eef6; --steel-bar:#c9d8e8;
+  --warn-bg:#fbf3e0; --warn-line:#e3c98a; --warn-text:#6b4a08;
+  --demo-bg:#fbeceb; --demo-line:#e6b0aa; --demo-text:#8f2a22;
+  --gk:#9a6a14; --cb:#2f5fa8; --fb:#1d7a70; --dm:#6a4fb3; --am:#b23a72; --st:#b23a34;
+  --radius:6px;
+  --font:"Segoe UI","PingFang SC","Microsoft YaHei","Noto Sans CJK SC",system-ui,-apple-system,sans-serif;
+  --tray-space:0px;
+}
+[data-theme="dark"]{
+  --paper:#101722; --list:#17202e; --ink:#e3e8f0; --text:#e3e8f0; --muted:#97a3b5; --line:#2a3648; --line-soft:#222d3d;
+  --topbar:#0c1320; --topbar-text:#c9d3e2;
+  --board:#244a40; --board-deep:#1c3b33;
+  --steel:#7aa3cf; --steel-soft:#1d2c40; --steel-bar:#2c4260;
+  --warn-bg:#2e2612; --warn-line:#7a6530; --warn-text:#f0d48a;
+  --demo-bg:#341816; --demo-line:#7a3430; --demo-text:#ffb4ac;
+  --gk:#e0b25a; --cb:#86aef0; --fb:#55c7ba; --dm:#b3a1f0; --am:#ee8fbb; --st:#f0908a;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;padding:0}
+body{font-family:var(--font);background:var(--paper);color:var(--text);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased;padding-bottom:var(--tray-space)}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:var(--steel)}
+.num{font-variant-numeric:tabular-nums}
+:focus-visible{outline:2px solid var(--steel);outline-offset:2px}
+button:focus:not(:focus-visible),a:focus:not(:focus-visible){outline:none}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
+}
+
+/* ===== 顶栏 ===== */
+.topbar{
+  position:sticky;top:0;z-index:40;background:var(--topbar);color:var(--topbar-text);
+  display:flex;align-items:center;gap:24px;padding:0 28px;height:56px;
+}
+.brand{display:flex;align-items:baseline;gap:8px;white-space:nowrap}
+.brand h1{font-size:17px;margin:0;color:#fff;font-weight:700;letter-spacing:-.2px}
+.brand small{color:#93a3ba;font-size:12px}
+.topnav{display:flex;gap:2px;height:100%}
+.nav-item{
+  position:relative;border:none;background:none;color:var(--topbar-text);padding:0 14px;height:100%;
+  font-size:14px;display:inline-flex;align-items:center;gap:6px;
+}
+.nav-item:hover{color:#fff}
+.nav-item.active{color:#fff;font-weight:600}
+.nav-item.active::after{content:"";position:absolute;left:14px;right:14px;bottom:0;height:3px;background:#fff}
+.nav-badge{background:#fff;color:#1b2a41;border-radius:999px;font-size:11px;padding:0 6px;font-weight:700;min-width:18px;text-align:center}
+.topbar .spacer{flex:1}
+.save-chip{
+  display:flex;align-items:center;gap:10px;font-size:12.5px;color:#c3cede;border-left:1px solid rgba(255,255,255,.14);padding-left:18px;min-width:0;
+}
+.save-chip b{color:#fff;font-weight:600;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.save-chip .dot{width:7px;height:7px;border-radius:50%;background:#e0b25a;flex-shrink:0}
+.save-chip .dot.ok{background:#7fc4a6}
+.theme-btn{border:1px solid rgba(255,255,255,.22);background:transparent;color:var(--topbar-text);border-radius:var(--radius);padding:5px 10px;font-size:12.5px;white-space:nowrap}
+.theme-btn:hover{color:#fff;border-color:rgba(255,255,255,.45)}
+
+.main{padding:22px 28px 40px;min-width:0}
+.demo-banner{
+  display:flex;align-items:flex-start;gap:10px;background:var(--demo-bg);border:1px solid var(--demo-line);
+  color:var(--demo-text);border-radius:var(--radius);padding:8px 14px;font-size:13px;margin-bottom:16px;
+}
+.page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:14px;flex-wrap:wrap}
+.page-head h2{margin:0;font-size:24px;letter-spacing:-.3px;font-weight:700;line-height:1.2}
+.page-head p{margin:4px 0 0;color:var(--muted);font-size:13.5px;max-width:60ch}
+
+/* ===== 按钮 / 基础 ===== */
+.btn{border:1px solid var(--line);background:var(--list);border-radius:var(--radius);padding:6px 12px;font-size:13px}
+.btn:hover{border-color:var(--steel)}
+.btn.primary{background:#1b2a41;border-color:#1b2a41;color:#fff;font-weight:600}
+[data-theme="dark"] .btn.primary{background:#e3e8f0;border-color:#e3e8f0;color:#1b2a41}
+.btn.small{padding:3px 9px;font-size:12px}
+.btn.on{background:var(--steel-soft);border-color:var(--steel);color:var(--steel);font-weight:600}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.card{background:var(--list);border:1px solid var(--line);border-radius:var(--radius)}
+.card-pad{padding:16px 18px}
+.card h3{margin:0 0 10px;font-size:14px;font-weight:700}
+
+/* ===== 排名：战术板 + 名单 ===== */
+.scout{display:grid;grid-template-columns:236px minmax(0,1fr);gap:24px;align-items:start}
+.board{position:sticky;top:76px}
+.board-title{font-size:13px;color:var(--muted);margin:0 0 8px}
+.pitch{
+  position:relative;background:var(--board);border-radius:4px;aspect-ratio:68/100;overflow:hidden;
+  box-shadow:inset 0 0 0 2px var(--board-line);
+}
+.pitch svg.lines{position:absolute;inset:0;width:100%;height:100%}
+.spot{
+  position:absolute;transform:translate(-50%,-50%);
+  width:58px;height:58px;border-radius:50%;border:2px solid rgba(255,255,255,.75);
+  background:rgba(0,0,0,.18);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  line-height:1.05;font-weight:700;font-size:14px;padding:0;
+}
+.spot small{font-size:10.5px;font-weight:500;opacity:.9;margin-top:2px}
+.spot:hover{background:rgba(255,255,255,.18)}
+.spot.active{background:#fff;color:#264d42;border-color:#fff;box-shadow:0 0 0 4px rgba(255,255,255,.25)}
+.spot.st{left:50%;top:15%}
+.spot.am{left:50%;top:35%}
+.spot.dm{left:50%;top:54%}
+.spot.fb{left:19%;top:73%}
+.spot.cb{left:64%;top:73%}
+.spot.gk{left:50%;top:90%}
+.board-all{
+  margin-top:10px;width:100%;border:1px solid var(--line);background:var(--list);border-radius:var(--radius);
+  padding:8px 10px;text-align:left;font-size:13px;display:flex;justify-content:space-between;align-items:center;
+}
+.board-all.active{border-color:var(--ink);box-shadow:inset 3px 0 0 var(--ink);font-weight:600}
+.board-all small{color:var(--muted);font-weight:400}
+.board-hint{margin:10px 2px 0;font-size:12px;color:var(--muted)}
+
+.list-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:12px}
+.list-head h2{margin:0;font-size:24px;font-weight:700;letter-spacing:-.3px;line-height:1.2}
+.list-head h2 .pos-code{color:var(--muted);font-weight:500;font-size:16px;margin-left:6px}
+.list-head .count{color:var(--muted);font-size:13px}
+.list-head .count b{color:var(--text)}
+
+.toolbar{
+  display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap;padding:0 0 10px;border-bottom:2px solid var(--ink);
+}
+.field{display:flex;flex-direction:column;gap:3px;min-width:0}
+.field label{font-size:11.5px;color:var(--muted)}
+.field input{border:1px solid var(--line);background:var(--list);border-radius:var(--radius);padding:6px 8px;outline:none;width:100%}
+.field input:focus{border-color:var(--steel);box-shadow:0 0 0 3px var(--steel-soft)}
+.field.search{flex:1 1 200px;min-width:180px}
+.field.sm{width:92px}
+.field.md{width:130px}
+.toolbar .export{margin-left:auto}
+
+.chips{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:10px 0 0}
+.chips:empty{display:none}
+.chip-filter{
+  display:inline-flex;align-items:center;gap:6px;border:1px solid var(--steel);color:var(--steel);background:var(--steel-soft);
+  border-radius:999px;padding:2px 4px 2px 10px;font-size:12.5px;
+}
+.chip-filter button{border:none;background:none;color:inherit;width:18px;height:18px;border-radius:50%;line-height:1;font-size:14px;padding:0}
+.chip-filter button:hover{background:rgba(61,107,153,.18)}
+.chips .clear-all{border:none;background:none;color:var(--muted);font-size:12.5px;text-decoration:underline;padding:2px 4px}
+
+.scout-list{background:var(--list);margin-top:10px;border-bottom:1px solid var(--line)}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{padding:9px 10px;text-align:left;border-bottom:1px solid var(--line-soft);white-space:nowrap;vertical-align:middle}
+th{font-size:12px;color:var(--muted);font-weight:600;background:transparent;border-bottom:1px solid var(--line)}
+.sort-btn{border:none;background:none;padding:0;font:inherit;font-weight:600;color:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:4px}
+.sort-btn:hover{color:var(--text)}
+.sort-btn .dir{display:inline-block;width:12px;font-size:11px;color:var(--steel);font-weight:700}
+th[aria-sort="descending"] .sort-btn,th[aria-sort="ascending"] .sort-btn{color:var(--text)}
+td.r,th.r{text-align:right}
+tbody tr{cursor:pointer}
+tbody tr:hover{background:var(--paper)}
+tbody tr.opened{background:var(--steel-soft);box-shadow:inset 3px 0 0 var(--steel)}
+tbody tr:last-child td{border-bottom:none}
+.rk{display:inline-block;min-width:30px;font-size:17px;font-weight:500;color:var(--muted);font-variant-numeric:tabular-nums;text-align:right}
+.rk.top{font-size:22px;font-weight:800;color:var(--ink)}
+.pname{font-weight:600;font-size:14.5px}
+.psub{display:block;font-weight:400;color:var(--muted);font-size:12px}
+.score-cell{display:flex;align-items:center;gap:10px;justify-content:flex-end}
+.bar{width:120px;height:8px;background:var(--steel-bar);border-radius:2px;overflow:hidden;flex-shrink:0}
+.bar i{display:block;height:100%;background:var(--steel)}
+.score{font-weight:700;font-size:18px;color:var(--ink);font-variant-numeric:tabular-nums;min-width:52px;text-align:right}
+
+.pill{display:inline-block;padding:0 6px;border-radius:3px;font-size:11px;font-weight:600;border:1px solid currentColor;margin-right:3px;line-height:1.6}
+.pill.GK{color:var(--gk)} .pill.CB{color:var(--cb)} .pill.FB{color:var(--fb)}
+.pill.DM{color:var(--dm)} .pill.AM{color:var(--am)} .pill.ST{color:var(--st)}
+
+.cmp-add{
+  width:30px;height:30px;border-radius:50%;border:1px solid var(--line);background:var(--list);color:var(--muted);
+  font-size:18px;line-height:1;display:inline-grid;place-items:center;padding:0;
+}
+.cmp-add:hover{border-color:var(--steel);color:var(--steel)}
+.cmp-add.on{background:var(--steel);border-color:var(--steel);color:#fff}
+
+.pager{display:flex;align-items:center;gap:8px;margin-top:12px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+
+/* ===== 对比栏（底部，预留空间） ===== */
+.cmp-tray{
+  position:fixed;left:0;right:0;bottom:0;background:#1b2a41;color:#fff;z-index:30;
+  display:flex;align-items:center;gap:10px;padding:10px 28px;flex-wrap:nowrap;overflow:hidden;
+  box-shadow:0 -6px 20px rgba(27,42,65,.18);
+}
+[data-theme="dark"] .cmp-tray{background:#0c1320;border-top:1px solid var(--line)}
+.cmp-tray .tray-label{font-size:13px;font-weight:600;white-space:nowrap;color:#c9d3e2}
+.cmp-tray .chip{
+  background:rgba(255,255,255,.12);color:#fff;border-radius:999px;padding:3px 6px 3px 12px;
+  font-size:13px;font-weight:600;display:inline-flex;gap:6px;align-items:center;max-width:220px;min-width:0;
+}
+.cmp-tray .chip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cmp-tray .chip button{border:none;background:rgba(255,255,255,.18);color:#fff;width:18px;height:18px;border-radius:50%;padding:0;font-size:13px;line-height:1;flex-shrink:0}
+.cmp-tray .spacer{flex:1}
+.cmp-tray .btn{background:transparent;border-color:rgba(255,255,255,.35);color:#fff;white-space:nowrap}
+.cmp-tray .btn.primary{background:#fff;border-color:#fff;color:#1b2a41}
+.cmp-tray .btn:disabled{opacity:.5}
+
+/* ===== 详情滑出面板 ===== */
+.drawer-backdrop{position:fixed;inset:0;background:rgba(27,42,65,.28);z-index:45;opacity:0;transition:opacity .18s;pointer-events:none}
+.drawer-backdrop.show{opacity:1;pointer-events:auto}
+.drawer{
+  position:fixed;top:0;right:0;bottom:0;width:min(640px,100vw);background:var(--list);z-index:46;
+  border-left:1px solid var(--line);box-shadow:-12px 0 32px rgba(27,42,65,.18);
+  transform:translateX(100%);transition:transform .2s ease;display:flex;flex-direction:column;visibility:hidden;
+}
+.drawer.open{transform:translateX(0);visibility:visible}
+.drawer-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:18px 22px 14px;border-bottom:1px solid var(--line)}
+.drawer-head h2{margin:0;font-size:22px;font-weight:700;letter-spacing:-.3px}
+.drawer-head .sub{color:var(--muted);font-size:13px;margin-top:3px}
+.drawer-actions{display:flex;gap:6px;flex-shrink:0;align-items:center}
+.drawer-body{overflow:auto;padding:16px 22px 28px;flex:1}
+.drawer-score{display:flex;align-items:baseline;gap:10px;margin:4px 0 6px}
+.drawer-score .v{font-size:40px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;color:var(--ink)}
+.drawer-score .l{color:var(--muted);font-size:13px}
+.section-title{font-size:14px;font-weight:700;margin:18px 0 8px}
+.icon-btn{width:32px;height:32px;border-radius:var(--radius);border:1px solid var(--line);background:var(--list);font-size:18px;line-height:1;display:inline-grid;place-items:center;padding:0}
+
+.hbar{height:12px;background:var(--steel-bar);border-radius:2px;overflow:hidden}
+.hbar i{display:block;height:100%;background:var(--steel)}
+.hbar i.not{background:repeating-linear-gradient(45deg,var(--steel-bar),var(--steel-bar) 4px,transparent 4px,transparent 8px)}
+.legend{font-size:12px;color:var(--muted);margin-top:8px;display:flex;gap:14px;flex-wrap:wrap}
+.legend i{display:inline-block;width:14px;height:8px;background:var(--steel);margin-right:4px}
+.legend i.not{background:var(--steel-bar);border:1px dashed var(--muted)}
+.pos-table th,.pos-table td{padding:7px 6px}
+.pos-table tr.clickable{cursor:pointer}
+.pos-table tr.sel td{background:var(--steel-soft)}
+.pos-table td.barcell{width:40%}
+.pos-table .val{font-weight:700;font-variant-numeric:tabular-nums}
+.st-best{color:var(--steel);font-weight:700;font-size:12px}
+.st-can{color:var(--text);font-size:12px}
+.st-not{color:var(--muted);font-size:12px}
+
+.bd-table td,.bd-table th{padding:7px 8px}
+.bd-table tr.zero td{color:var(--muted)}
+.bd-table tfoot td{font-weight:700;border-top:2px solid var(--ink);border-bottom:none}
+.contrib-bar{display:inline-block;height:7px;background:var(--steel);vertical-align:middle;margin-right:8px}
+.kv{display:grid;grid-template-columns:repeat(2,1fr);gap:0 20px;margin-top:12px;border-top:1px solid var(--line)}
+.kv div{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--line-soft);font-size:13px}
+.kv .k{color:var(--muted)}
+.kv .v{font-weight:600;font-variant-numeric:tabular-nums}
+.attr-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.attr-box{background:var(--paper);border:1px solid var(--line-soft);border-radius:4px;padding:6px 8px}
+.attr-box .k{font-size:11.5px;color:var(--muted)}
+.attr-box .v{font-size:17px;font-weight:700;font-variant-numeric:tabular-nums}
+.attr-box.used{border-color:var(--steel);background:var(--steel-soft)}
+
+/* ===== 导入 ===== */
+.import-grid{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:24px;align-items:start}
+.drop{
+  border:2px dashed #b9c3d1;border-radius:var(--radius);padding:40px 20px;text-align:center;background:var(--list);
+}
+.drop.over{border-color:var(--steel);background:var(--steel-soft)}
+.drop .big{font-size:30px;line-height:1;margin-bottom:6px}
+.drop input[type=text],.path-row input{border:1px solid var(--line);background:var(--paper);border-radius:var(--radius);padding:6px 8px}
+.save-summary{background:#1b2a41;color:#fff;border-radius:var(--radius);padding:18px 20px}
+[data-theme="dark"] .save-summary{background:#0c1320;border:1px solid var(--line)}
+.save-summary h3{margin:0 0 6px;font-size:13px;color:#c9d3e2;font-weight:600}
+.save-summary dl{margin:10px 0 0;display:grid;grid-template-columns:auto 1fr;gap:6px 16px;font-size:13.5px}
+.save-summary dt{color:#93a3ba}
+.save-summary dd{margin:0;font-weight:600;word-break:break-all}
+.save-summary .count{font-size:36px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}
+.save-summary .count small{font-size:14px;font-weight:500;color:#c9d3e2;margin-left:6px}
+.save-summary .btn{background:#fff;border-color:#fff;color:#1b2a41;font-weight:600;margin-top:14px}
+.save-summary .alert.warn{background:rgba(255,255,255,.08);border-color:rgba(240,212,138,.5);color:#f3dda2}
+.alert{border-radius:var(--radius);padding:9px 12px;margin-top:12px;font-size:13px;line-height:1.5}
+.alert.warn{background:var(--warn-bg);border:1px solid var(--warn-line);color:var(--warn-text)}
+.flow{margin:18px 0 0;padding:0;list-style:none;counter-reset:flow;border-top:1px solid var(--line)}
+.flow li{counter-increment:flow;display:grid;grid-template-columns:28px 1fr;gap:10px;padding:10px 0;border-bottom:1px solid var(--line-soft)}
+.flow li::before{content:counter(flow);font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums}
+.flow b{display:block;font-size:13.5px}
+.flow p{margin:2px 0 0;color:var(--muted);font-size:12.5px}
+.sub-block{margin-top:22px}
+.sub-block h3{font-size:15px;margin:0 0 6px}
+
+/* ===== 对比 ===== */
+.cmp-cols{display:grid;gap:0;border-top:2px solid var(--ink);border-bottom:1px solid var(--line);background:var(--list)}
+.cmp-col{padding:14px 16px;border-right:1px solid var(--line-soft);position:relative}
+.cmp-col:last-child{border-right:none}
+.cmp-col h3{font-size:18px;margin:0 40px 2px 0}
+.cmp-col .score{font-size:30px;text-align:left;display:block;margin-top:6px}
+.cmp-col .rm{position:absolute;top:12px;right:12px}
+.cmp-matrix td.c,.cmp-matrix th.c{text-align:center}
+.cmp-matrix td.best{font-weight:700;color:var(--ink)}
+.cmp-matrix .best-mark{display:inline-block;border-bottom:2px solid var(--steel);padding-bottom:1px;line-height:1.2}
+.cmp-matrix tr.sect td{color:var(--muted);font-size:12px;font-weight:600;background:var(--paper)}
+
+/* ===== 权重 ===== */
+.w-table td.c,.w-table th.c{text-align:center;font-variant-numeric:tabular-nums}
+.w-table td.hi{font-weight:700;color:var(--steel)}
+.w-table td.na{color:var(--muted)}
+.note-list{margin:0;padding-left:18px}
+.note-list li{margin:5px 0}
+.formula{background:var(--list);border-left:3px solid var(--ink);padding:10px 14px;font-size:15px;margin:4px 0 8px}
+.grid-2{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,4fr);gap:20px;margin-top:16px}
+
+.toast{
+  position:fixed;left:50%;bottom:calc(24px + var(--tray-space));transform:translateX(-50%);background:#1b2a41;color:#fff;
+  padding:9px 16px;border-radius:var(--radius);font-size:13px;opacity:0;transition:opacity .18s;pointer-events:none;z-index:60;
+}
+.toast.show{opacity:.96}
+
+.empty{padding:48px 24px;text-align:center;color:var(--muted);border:1px dashed var(--line);background:var(--list)}
+.empty .empty-title{color:var(--text);font-weight:700;font-size:15px;margin:0 0 6px}
+.empty .empty-desc{margin:0 auto 14px;font-size:13.5px;max-width:40ch}
+
+.skel{border-radius:3px;background:linear-gradient(90deg,var(--line-soft) 25%,var(--line) 50%,var(--line-soft) 75%);background-size:200% 100%;animation:skel 1.2s ease-in-out infinite}
+@keyframes skel{0%{background-position:200% 0}100%{background-position:-200% 0}}
+.skel-row{display:grid;grid-template-columns:40px 1.4fr .5fr 1fr .8fr .7fr .5fr .7fr .7fr 40px;gap:10px;padding:12px 10px;align-items:center;border-bottom:1px solid var(--line-soft)}
+.skel-row > div{height:12px}
+.busy-bar{height:3px;background:var(--line);overflow:hidden}
+.busy-bar i{display:block;height:100%;width:40%;background:var(--steel);animation:busy 1s ease-in-out infinite}
+@keyframes busy{0%{transform:translateX(-100%)}100%{transform:translateX(350%)}}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);border:0}
+
+@media (max-width:1100px){
+  .scout{grid-template-columns:190px minmax(0,1fr);gap:16px}
+  .import-grid{grid-template-columns:1fr}
+  .grid-2{grid-template-columns:1fr}
+  .bar{width:80px}
+}
+@media (max-width:820px){
+  .topbar{flex-wrap:wrap;height:auto;padding:8px 14px;gap:8px 12px}
+  .topnav{order:3;width:100%;overflow-x:auto;height:40px}
+  .save-chip{border-left:none;padding-left:0}
+  .main{padding:14px 14px 32px}
+  .scout{grid-template-columns:1fr}
+  /* 窄屏：战术板改成一条横向球场带，位置磁贴按 进攻→本方球门 从左到右排，避免把名单挤到屏幕下方 */
+  .board{position:static;min-width:0}
+  .board-title,.board-hint{display:none}
+  .pitch{
+    aspect-ratio:auto;height:64px;display:flex;align-items:center;justify-content:space-between;
+    gap:4px;padding:0 10px;
+  }
+  .pitch svg.lines{display:none}
+  .pitch::before{content:"";position:absolute;left:10px;right:10px;top:6px;bottom:6px;border:1.5px solid rgba(255,255,255,.45);pointer-events:none}
+  .pitch::after{content:"";position:absolute;top:6px;bottom:6px;left:50%;border-left:1.5px solid rgba(255,255,255,.45);pointer-events:none}
+  .spot{position:static;transform:none;width:38px;height:38px;font-size:12px;flex:0 1 38px;min-width:30px}
+  .spot small{display:none}
+  .board-row{display:flex;align-items:stretch;gap:8px}
+  .board-row .pitch{flex:1;min-width:0}
+  .board-all{margin-top:0;width:auto;flex:0 0 auto;flex-direction:column;gap:0;padding:6px 10px;align-items:flex-start}
+  .list-col{min-width:0}
+  .topbar{padding:6px 12px;gap:4px 10px}
+  .topnav{height:38px}
+  .nav-item{white-space:nowrap;padding:0 10px;font-size:13.5px}
+  .nav-item.active::after{left:10px;right:10px}
+  .save-chip{font-size:12px}
+  .cmp-tray .chip.empty{display:none}
+  .cmp-tray .chip{max-width:96px}
+  .cmp-tray .btn{padding:4px 8px}
+  /* 窄屏：名单列收紧，加入对比按钮留在屏幕内，页面不横向滚动 */
+  .scout-list th,.scout-list td{padding-left:6px;padding-right:6px}
+  .scout-list .rk{min-width:0;font-size:15px}
+  .scout-list .rk.top{font-size:18px}
+  .scout-list .score{font-size:16px;min-width:0}
+  .scout-list .cmp-add{width:28px;height:28px;font-size:16px}
+  .scout-list{overflow-x:auto}
+  .sr-only{left:0;top:0}
+  .hide-narrow{display:none}
+  .bar{display:none}
+  .field.sm,.field.md{width:calc(50% - 4px)}
+  .field.search{flex-basis:100%}
+  .drawer{width:100vw}
+  .cmp-tray{padding:8px 12px;gap:6px}
+  .cmp-tray .chip{max-width:120px}
+  .attr-grid{grid-template-columns:repeat(3,1fr)}
+  .kv{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><h1>FM 球探</h1><small>胜利贡献分析</small></div>
+  <nav class="topnav" aria-label="主导航">
+    <button class="nav-item" data-nav="import" aria-current="false">导入存档</button>
+    <button class="nav-item" data-nav="ranking" aria-current="false">胜利贡献排名</button>
+    <button class="nav-item" data-nav="compare" aria-current="false">球员对比<span class="nav-badge" id="navCmpCount" hidden aria-label="已选对比人数">0</span></button>
+    <button class="nav-item" data-nav="weights" aria-current="false">权重来源</button>
+  </nav>
+  <div class="spacer"></div>
+  <div class="save-chip" id="sideData">尚未加载存档</div>
+  <button class="theme-btn" id="themeBtn">深色</button>
+</header>
+<main class="main" id="main" tabindex="-1">
+  <div class="demo-banner" id="demoBanner" hidden>⚠️ <span><b>示例数据</b>：当前为虚构演示球员，不代表任何真实存档。导入你的 .fm 后此提示会消失。</span></div>
+  <div id="view" role="region" aria-live="polite"></div>
+</main>
+<div class="drawer-backdrop" id="drawerBackdrop" hidden></div>
+<aside class="drawer" id="drawer" role="dialog" aria-modal="false" aria-labelledby="drawerTitle" aria-hidden="true">
+  <div class="drawer-head">
+    <div><h2 id="drawerTitle">球员档案</h2><div class="sub" id="drawerSub"></div></div>
+    <div class="drawer-actions">
+      <button class="btn small" id="drawerCmp">加入对比</button>
+      <button class="icon-btn" id="drawerClose" aria-label="关闭球员档案">×</button>
+    </div>
+  </div>
+  <div class="drawer-body" id="drawerBody"></div>
+</aside>
+<div class="toast" id="toast"></div>
+
+
+<script>
+"use strict";
+
+const POS = {
+  GK:{name:"门将", short:"GK"},
+  CB:{name:"中后卫", short:"CB"},
+  FB:{name:"边后卫/边翼卫", short:"FB"},
+  DM:{name:"防守型中场", short:"DM"},
+  AM:{name:"攻击型中场/边锋", short:"AM"},
+  ST:{name:"前锋", short:"ST"},
+};
+const POS_ORDER = ["GK","CB","FB","DM","AM","ST"];
+const ATTR_NAMES = {
+  acceleration:"加速", pace:"速度", jumping:"弹跳", stamina:"体力", anticipation:"预判",
+  balance:"平衡", dribbling:"盘带", concentration:"专注", vision:"视野", strength:"强壮", finishing:"射门",
+  agility:"敏捷", reflexes:"反应", aerial:"制空", determination:"决心",
+};
+const SOURCE_URL = "https://github.com/caiograco289/Fm-Match-Lab/blob/main/docs/studies/13b-value-by-position-random.md";
+const PAGE_SIZE = 50;
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const f2 = n => (Number(n) || 0).toFixed(2);
+const fMoney = n => {
+  if (n == null || n === "") return "—";
+  n = Number(n);
+  if (n >= 1e6) return "€" + (n / 1e6).toFixed(n % 1e6 === 0 ? 0 : 1) + "M";
+  if (n >= 1e3) return "€" + Math.round(n / 1e3) + "K";
+  return "€" + n;
+};
+const shortName = n => String(n || "").replace(/^示例·/, "");
+function posPills(list) {
+  return (list || []).map(p => '<span class="pill ' + p + '">' + p + '</span>').join("");
+}
+let toastTimer;
+function toast(msg) {
+  const t = $("#toast");
+  t.textContent = msg;
+  t.setAttribute("role", "status");
+  t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove("show"), 2400);
+}
+
+function emptyState(title, desc, actionHtml) {
+  return '<div class="empty" role="status">' +
+    '<div class="empty-icon" aria-hidden="true">◯</div>' +
+    '<p class="empty-title">' + esc(title) + '</p>' +
+    (desc ? '<p class="empty-desc">' + esc(desc) + '</p>' : '') +
+    (actionHtml || '') +
+  '</div>';
+}
+
+function skeletonTable(rows) {
+  const n = rows || 8;
+  let html = '<div class="card" role="status" aria-busy="true" aria-label="正在加载排名">' +
+    '<div class="busy-bar"><i></i></div>';
+  for (let i = 0; i < n; i++) {
+    html += '<div class="skel-row">' +
+      '<div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div>' +
+      '<div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div>' +
+      '<div class="skel"></div><div class="skel"></div></div>';
+  }
+  return html + '</div>';
+}
+
+function maxScoreOnPage(rows) {
+  let m = 0;
+  for (const p of rows) {
+    const s = Number(p.display_score != null ? p.display_score : p.best_score) || 0;
+    if (s > m) m = s;
+  }
+  return m || 1;
+}
+
+async function api(path, opts) {
+  const res = await fetch(path, opts);
+  let data = null;
+  const ct = res.headers.get("content-type") || "";
+  if (ct.includes("application/json")) {
+    data = await res.json();
+  } else {
+    data = await res.text();
+  }
+  if (!res.ok) {
+    const detail = (data && data.detail) ? (typeof data.detail === "string" ? data.detail : JSON.stringify(data.detail)) : (res.statusText || "请求失败");
+    throw new Error(detail);
+  }
+  return data;
+}
+
+const state = {
+  view: "import",
+  tab: "CB",
+  sort: { key: "score", dir: "desc" },
+  filters: { q: "", ageMin: "", ageMax: "", wageMax: "", valMax: "", ctBefore: "", club: "" },
+  compare: [],
+  detailId: null,
+  detailPos: null,
+  page: 0,
+  total: 0,
+  rows: [],
+  meta: null,
+  loading: false,
+  playerCache: {},
+  weights: null,
+};
+
+function parseHash() {
+  const h = (location.hash || "#/import").replace(/^#\/?/, "");
+  const [view, id, pos] = h.split("/");
+  state.view = view || "import";
+  if (view === "player" && id) {
+    state.detailId = Number(id);
+    state.detailPos = pos || null;
+  }
+}
+function go(v, id, pos) {
+  let hash = "#/" + v;
+  if (id != null) hash += "/" + id;
+  if (pos) hash += "/" + pos;
+  location.hash = hash;
+}
+
+function updateSide() {
+  const m = state.meta && state.meta.active;
+  const el = $("#sideData");
+  const banner = $("#demoBanner");
+  if (!m) {
+    el.innerHTML = "尚未加载存档";
+    banner.hidden = true;
+    return;
+  }
+  const ver = m.verified ? "已验证版本" : "未完整验证";
+  el.innerHTML = '<span class="dot' + (m.verified ? " ok" : "") + '" aria-hidden="true"></span><b>' + esc(m.file_name) + "</b><span>" +
+    esc(m.build || "") + " · " + ver + " · " + (m.player_count || 0).toLocaleString("zh-CN") + " 人" +
+    (m.is_demo ? " · 示例" : "") + "</span>";
+  banner.hidden = !m.is_demo;
+}
+
+async function refreshMeta() {
+  state.meta = await api("/api/meta");
+  updateSide();
+}
+
+/* ===================== 排名 ===================== */
+const PITCH_LINES = '<svg class="lines" viewBox="0 0 68 100" preserveAspectRatio="none" aria-hidden="true">' +
+  '<g fill="none" stroke="rgba(255,255,255,.5)" stroke-width="0.5">' +
+  '<rect x="2" y="2" width="64" height="96"/>' +
+  '<line x1="2" y1="50" x2="66" y2="50"/>' +
+  '<circle cx="34" cy="50" r="9"/>' +
+  '<rect x="14" y="2" width="40" height="16"/>' +
+  '<rect x="25" y="2" width="18" height="6"/>' +
+  '<rect x="14" y="82" width="40" height="16"/>' +
+  '<rect x="25" y="92" width="18" height="6"/>' +
+  '</g>' +
+  '<g fill="rgba(255,255,255,.55)"><circle cx="34" cy="50" r="0.7"/><circle cx="34" cy="11" r="0.6"/><circle cx="34" cy="89" r="0.6"/></g>' +
+  '</svg>';
+
+const BOARD_SPOTS = [
+  ["ST", "前锋", "st"],
+  ["AM", "攻击中场", "am"],
+  ["DM", "防守中场", "dm"],
+  ["FB", "边后卫", "fb"],
+  ["CB", "中后卫", "cb"],
+  ["GK", "门将", "gk"],
+];
+
+function renderBoard() {
+  const spots = BOARD_SPOTS.map(([code, label, cls]) =>
+    '<button type="button" class="spot ' + cls + (state.tab === code ? " active" : "") + '" data-tab="' + code + '"' +
+    ' aria-pressed="' + (state.tab === code ? "true" : "false") + '" aria-label="' + label + '（' + code + '）排名">' +
+    code + "<small>" + label + "</small></button>"
+  ).join("");
+  return '<aside class="board" aria-label="在战术板上选择位置">' +
+    '<p class="board-title">进攻方向 ↑　在战术板上点位置</p>' +
+    '<div class="board-row"><div class="pitch">' + PITCH_LINES + spots + "</div>" +
+    '<button type="button" class="board-all' + (state.tab === "ALL" ? " active" : "") + '" data-tab="ALL" aria-pressed="' + (state.tab === "ALL" ? "true" : "false") + '">' +
+    "<span>场上球员</span><small>不含门将</small></button></div>" +
+    '<p class="board-hint">每个位置只列出能踢该位置的球员，按该位置的贡献分排序。</p>' +
+  "</aside>";
+}
+
+async function loadRanking() {
+  state.loading = true;
+  const f = state.filters;
+  const params = new URLSearchParams({
+    position: state.tab,
+    q: f.q || "",
+    sort: state.sort.key,
+    dir: state.sort.dir,
+    offset: String(state.page * PAGE_SIZE),
+    limit: String(PAGE_SIZE),
+  });
+  if (f.ageMin !== "") params.set("age_min", f.ageMin);
+  if (f.ageMax !== "") params.set("age_max", f.ageMax);
+  if (f.wageMax !== "") params.set("wage_max", String(Math.round(Number(f.wageMax) * 1000)));
+  if (f.valMax !== "") params.set("value_max", String(Math.round(Number(f.valMax) * 1e6)));
+  if (f.ctBefore) params.set("contract_before", f.ctBefore);
+  if (f.club) params.set("club", f.club);
+  try {
+    const data = await api("/api/players?" + params.toString());
+    state.rows = data.items;
+    state.total = data.total;
+    state.listNote = data.note;
+  } catch (e) {
+    state.rows = [];
+    state.total = 0;
+    state.listError = e.message;
+  } finally {
+    state.loading = false;
+  }
+}
+
+function thSort(key, label, cls) {
+  const on = state.sort.key === key;
+  const aria = on ? (state.sort.dir === "desc" ? "descending" : "ascending") : "none";
+  const arrow = on ? (state.sort.dir === "desc" ? "▼" : "▲") : "";
+  return '<th scope="col" class="' + (cls || "") + '" aria-sort="' + aria + '">' +
+    '<button type="button" class="sort-btn" data-sort="' + key + '" title="按' + label + '排序">' +
+    label + '<span class="dir" aria-hidden="true">' + arrow + "</span></button></th>";
+}
+
+const FILTER_INPUTS = [
+  ["fQ", "q"], ["fAgeMin", "ageMin"], ["fAgeMax", "ageMax"], ["fWage", "wageMax"],
+  ["fVal", "valMax"], ["fCt", "ctBefore"], ["fClub", "club"],
+];
+
+function readFilterInputs() {
+  const out = {};
+  FILTER_INPUTS.forEach(([id, key]) => {
+    const el = $("#" + id);
+    out[key] = el ? el.value.trim() : state.filters[key];
+  });
+  return out;
+}
+
+function activeFilterChips() {
+  const f = state.filters;
+  const chips = [];
+  if (f.q) chips.push(["q", "搜索：" + f.q]);
+  if (f.ageMin !== "" && f.ageMax !== "") chips.push(["age", "年龄 " + f.ageMin + "–" + f.ageMax + " 岁"]);
+  else if (f.ageMin !== "") chips.push(["ageMin", "年龄 ≥ " + f.ageMin + " 岁"]);
+  else if (f.ageMax !== "") chips.push(["ageMax", "年龄 ≤ " + f.ageMax + " 岁"]);
+  if (f.wageMax !== "") chips.push(["wageMax", "周薪 ≤ €" + f.wageMax + "K"]);
+  if (f.valMax !== "") chips.push(["valMax", "身价 ≤ €" + f.valMax + "M"]);
+  if (f.ctBefore) chips.push(["ctBefore", "合同 " + f.ctBefore + " 前到期"]);
+  if (f.club) chips.push(["club", "俱乐部含：" + f.club]);
+  return chips;
+}
+
+function renderChips() {
+  const chips = activeFilterChips();
+  if (!chips.length) return "";
+  return chips.map(([key, label]) =>
+    '<span class="chip-filter">' + esc(label) +
+    '<button type="button" data-chip-rm="' + key + '" aria-label="移除筛选：' + esc(label) + '">×</button></span>'
+  ).join("") + '<button type="button" class="clear-all" id="chipsClear">清除全部</button>';
+}
+
+function removeChip(key) {
+  if (key === "q") state.filters.q = "";
+  if (key === "age") { state.filters.ageMin = ""; state.filters.ageMax = ""; }
+  if (key === "ageMin") state.filters.ageMin = "";
+  if (key === "ageMax") state.filters.ageMax = "";
+  if (key === "wageMax") state.filters.wageMax = "";
+  if (key === "valMax") state.filters.valMax = "";
+  if (key === "ctBefore") state.filters.ctBefore = "";
+  if (key === "club") state.filters.club = "";
+}
+
+function renderToolbar() {
+  const f = state.filters;
+  return '<div class="toolbar" role="search" aria-label="筛选球员">' +
+    '<div class="field search"><label for="fQ">姓名 / 俱乐部</label><input id="fQ" type="search" value="' + esc(f.q) + '" placeholder="输入即搜索" autocomplete="off"></div>' +
+    '<div class="field sm"><label for="fAgeMin">年龄下限</label><input id="fAgeMin" type="number" min="15" max="45" value="' + esc(f.ageMin) + '"></div>' +
+    '<div class="field sm"><label for="fAgeMax">年龄上限</label><input id="fAgeMax" type="number" min="15" max="45" value="' + esc(f.ageMax) + '"></div>' +
+    '<div class="field sm"><label for="fWage">周薪上限 (€K)</label><input id="fWage" type="number" min="0" value="' + esc(f.wageMax) + '"></div>' +
+    '<div class="field sm"><label for="fVal">身价上限 (€M)</label><input id="fVal" type="number" min="0" step="0.1" value="' + esc(f.valMax) + '"></div>' +
+    '<div class="field md"><label for="fCt">合同到期早于</label><input id="fCt" type="date" value="' + esc(f.ctBefore) + '"></div>' +
+    '<div class="field md"><label for="fClub">俱乐部包含</label><input id="fClub" value="' + esc(f.club) + '" autocomplete="off"></div>' +
+    '<a class="btn export" id="exportCsv" href="#" download>导出 CSV</a>' +
+  "</div>" +
+  '<div class="chips" id="filterChips" aria-live="polite">' + renderChips() + "</div>";
+}
+
+function posTitle() {
+  if (state.tab === "ALL") return '场上球员<span class="pos-code">不含门将</span>';
+  const p = POS[state.tab];
+  return (p ? p.name : state.tab) + '<span class="pos-code">' + state.tab + "</span>";
+}
+
+function renderRanking() {
+  const pages = Math.max(1, Math.ceil(state.total / PAGE_SIZE));
+  const countTxt = (state.meta && state.meta.active && !state.loading)
+    ? '共 <b class="num">' + state.total.toLocaleString("zh-CN") + "</b> 人" : "";
+  const pager = '<div class="pager" role="navigation" aria-label="分页">' +
+    '<span>第 <b class="num" style="color:var(--text)">' + (state.page + 1) + "</b> / " + pages + " 页</span>" +
+    '<button class="btn small" id="prevPage"' + (state.page <= 0 ? " disabled" : "") + ' aria-label="上一页">上一页</button>' +
+    '<button class="btn small" id="nextPage"' + (state.page + 1 >= pages ? " disabled" : "") + ' aria-label="下一页">下一页</button>' +
+    '<label class="sr-only" for="jumpPage">跳到页码</label>' +
+    '<input id="jumpPage" type="number" min="1" max="' + pages + '" placeholder="跳到页" style="width:84px;border:1px solid var(--line);border-radius:6px;padding:3px 6px;background:var(--list)">' +
+  "</div>";
+
+  let body;
+  if (!state.meta || !state.meta.active) {
+    body = emptyState("尚未加载存档", "导入你的 .fm 存档后即可查看各位置胜利贡献排名。", '<a class="btn primary" href="#/import" style="text-decoration:none">去导入存档</a>');
+  } else if (state.listError) {
+    body = emptyState("加载失败", state.listError, '<button class="btn" id="retryRank">重试</button>');
+  } else if (state.loading) {
+    body = skeletonTable(10);
+  } else if (!state.rows.length) {
+    body = emptyState("没有符合条件的球员", "试试放宽年龄、周薪，或移除上方的筛选标签。", '<button class="btn" id="resetFilterEmpty">清除全部筛选</button>');
+  } else {
+    const maxS = Math.max(...state.rows.map(p => Number(p.display_score != null ? p.display_score : p.best_score) || 0), 0.0001);
+    // 相对全榜第一：若按分数降序且在第一页，用本页第一；否则用本页最大，仅表示本页相对长度
+    const rows = state.rows.map((p, i) => {
+      const rank = state.page * PAGE_SIZE + i + 1;
+      const score = p.display_score != null ? p.display_score : p.best_score;
+      const inCmp = state.compare.includes(p.unique_id);
+      const opened = state.drawerOpen && state.detailId === p.unique_id;
+      const pct = Math.max(3, Math.round(100 * (Number(score) || 0) / maxS));
+      return '<tr tabindex="0" data-open="' + p.unique_id + '"' + (opened ? ' class="opened" aria-current="true"' : "") + ">" +
+        '<td class="r"><span class="rk' + (rank <= 3 ? " top" : "") + '">' + rank + "</span></td>" +
+        '<td><span class="pname">' + esc(p.name) +
+          (p.demo ? ' <span class="pill" style="color:var(--demo-text)">示例</span>' : "") + "</span>" +
+          '<span class="psub">' + esc(p.club_name || "自由球员") + "</span></td>" +
+        '<td class="num">' + (p.age ?? "—") + "</td>" +
+        '<td class="hide-narrow">' + posPills(p.playable_groups) + "</td>" +
+        '<td class="r"><div class="score-cell"><div class="bar" aria-hidden="true"><i style="width:' + pct + '%"></i></div><span class="score">' + f2(score) + "</span></div></td>" +
+        '<td class="num hide-narrow">' + (p.ca ?? "—") + "</td>" +
+        '<td class="hide-narrow">' + fMoney(p.wage) + "</td>" +
+        '<td class="hide-narrow">' + fMoney(p.value) + "</td>" +
+        '<td class="r"><button type="button" class="cmp-add' + (inCmp ? " on" : "") + '" data-cmp="' + p.unique_id + '" aria-pressed="' + (inCmp ? "true" : "false") + '"' +
+          ' aria-label="' + (inCmp ? "从对比中移除 " : "加入对比 ") + esc(p.name) + '" title="' + (inCmp ? "已在对比中，点击移除" : "加入对比") + '">' + (inCmp ? "✓" : "+") + "</button></td>" +
+      "</tr>";
+    }).join("");
+    body = '<div class="scout-list table-wrap"><table><thead><tr>' +
+      '<th scope="col" class="r">名次</th>' + thSort("name", "球员") + thSort("age", "年龄") +
+      '<th scope="col" class="hide-narrow">能踢</th>' + thSort("score", "贡献分", "r") + thSort("ca", "CA", "hide-narrow") +
+      thSort("wage", "周薪", "hide-narrow") + thSort("value", "身价", "hide-narrow") +
+      '<th scope="col" class="r"><span class="sr-only">加入对比</span></th>' +
+      "</tr></thead><tbody>" + rows + "</tbody></table></div>";
+  }
+
+  const note = state.listNote
+    ? '<div class="alert warn" style="margin-top:10px">' + esc(state.listNote) + "</div>"
+    : "";
+
+  return '<div class="scout">' +
+    renderBoard() +
+    '<section class="list-col" aria-label="胜利贡献名单">' +
+      '<div class="list-head"><h2>' + posTitle() + '</h2><div class="count">' + countTxt + "</div></div>" +
+      renderToolbar() + note + body + pager +
+    "</section>" +
+  "</div>";
+}
+
+let filterTimer = null;
+function scheduleFilter(delay) {
+  clearTimeout(filterTimer);
+  filterTimer = setTimeout(() => {
+    const next = readFilterInputs();
+    const changed = FILTER_INPUTS.some(([, k]) => String(next[k]) !== String(state.filters[k]));
+    if (!changed) return;
+    state.filters = next;
+    state.page = 0;
+    refreshList();
+  }, delay);
+}
+
+function captureFocus() {
+  const a = document.activeElement;
+  if (!a || !a.id) return null;
+  const info = { id: a.id };
+  try { info.start = a.selectionStart; info.end = a.selectionEnd; } catch (e) {}
+  return info;
+}
+function restoreFocus(info) {
+  if (!info) return;
+  const el = document.getElementById(info.id);
+  if (!el) return;
+  el.focus({ preventScroll: true });
+  try { if (info.start != null && el.setSelectionRange) el.setSelectionRange(info.start, info.end); } catch (e) {}
+}
+
+/* 只刷新名单区域，保留战术板和筛选输入的焦点 */
+async function refreshList() {
+  const focus = captureFocus();
+  const y = window.scrollY;
+  state.loading = true;
+  const listCol = document.querySelector(".list-col");
+  if (!listCol) { await reloadRanking(); return; }
+  await loadRanking();
+  const fresh = document.createElement("div");
+  fresh.innerHTML = renderRanking();
+  const newList = fresh.querySelector(".list-col");
+  const oldBoard = document.querySelector(".board");
+  const newBoard = fresh.querySelector(".board");
+  if (oldBoard && newBoard) oldBoard.replaceWith(newBoard);
+  listCol.replaceWith(newList);
+  bindRanking();
+  restoreFocus(focus);
+  window.scrollTo(0, y);
+  renderTray();
+}
+
+function bindRanking() {
+  document.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => {
+    if (state.tab === b.dataset.tab) return;
+    state.tab = b.dataset.tab;
+    state.page = 0;
+    refreshList();
+  });
+  document.querySelectorAll("[data-sort]").forEach(b => b.onclick = () => {
+    const k = b.dataset.sort;
+    if (state.sort.key === k) state.sort.dir = state.sort.dir === "desc" ? "asc" : "desc";
+    else { state.sort.key = k; state.sort.dir = k === "name" || k === "club" ? "asc" : "desc"; }
+    state.page = 0;
+    refreshList();
+  });
+  document.querySelectorAll("[data-cmp]").forEach(b => b.onclick = (e) => {
+    e.stopPropagation();
+    toggleCompare(Number(b.dataset.cmp));
+    updateCompareButtons();
+    renderTray();
+  });
+  document.querySelectorAll("tr[data-open]").forEach(tr => {
+    tr.addEventListener("click", e => {
+      if (e.target.closest("button,a,input")) return;
+      openDrawer(Number(tr.dataset.open));
+    });
+    tr.addEventListener("keydown", e => {
+      if (e.key === "Enter" && !e.target.closest("button")) openDrawer(Number(tr.dataset.open));
+    });
+  });
+  $("#retryRank") && ($("#retryRank").onclick = () => refreshList());
+  const clearAll = () => {
+    state.filters = { q: "", ageMin: "", ageMax: "", wageMax: "", valMax: "", ctBefore: "", club: "" };
+    state.page = 0;
+    refreshList();
+  };
+  $("#resetFilterEmpty") && ($("#resetFilterEmpty").onclick = clearAll);
+  $("#chipsClear") && ($("#chipsClear").onclick = clearAll);
+  document.querySelectorAll("[data-chip-rm]").forEach(b => b.onclick = () => {
+    removeChip(b.dataset.chipRm);
+    state.page = 0;
+    refreshList();
+  });
+  FILTER_INPUTS.forEach(([id]) => {
+    const el = $("#" + id);
+    if (!el) return;
+    const isText = el.type === "search" || el.type === "text" || el.type === "number";
+    el.addEventListener("input", () => scheduleFilter(isText ? 320 : 0));
+    el.addEventListener("change", () => scheduleFilter(0));
+    el.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); scheduleFilter(0); } });
+  });
+  $("#prevPage") && ($("#prevPage").onclick = () => { state.page--; refreshList().then(() => scrollListTop()); });
+  $("#nextPage") && ($("#nextPage").onclick = () => { state.page++; refreshList().then(() => scrollListTop()); });
+  const jump = $("#jumpPage");
+  if (jump) jump.addEventListener("keydown", e => {
+    if (e.key !== "Enter") return;
+    const pages = Math.max(1, Math.ceil(state.total / PAGE_SIZE));
+    const n = Math.min(pages, Math.max(1, Number(jump.value) || 1));
+    state.page = n - 1;
+    refreshList().then(() => scrollListTop());
+  });
+  $("#exportCsv") && ($("#exportCsv").onclick = e => {
+    e.preventDefault();
+    const f = state.filters;
+    const params = new URLSearchParams({ position: state.tab, q: f.q || "", sort: state.sort.key, dir: state.sort.dir });
+    if (f.ageMin !== "") params.set("age_min", f.ageMin);
+    if (f.ageMax !== "") params.set("age_max", f.ageMax);
+    if (f.wageMax !== "") params.set("wage_max", String(Math.round(Number(f.wageMax) * 1000)));
+    if (f.valMax !== "") params.set("value_max", String(Math.round(Number(f.valMax) * 1e6)));
+    if (f.ctBefore) params.set("contract_before", f.ctBefore);
+    if (f.club) params.set("club", f.club);
+    window.location.href = "/api/export.csv?" + params.toString();
+  });
+}
+
+function scrollListTop() {
+  const head = document.querySelector(".list-head");
+  if (!head) return;
+  const top = head.getBoundingClientRect().top + window.scrollY - 70;
+  window.scrollTo({ top: Math.max(0, top), behavior: "auto" });
+}
+
+function updateCompareButtons() {
+  document.querySelectorAll("[data-cmp]").forEach(b => {
+    const on = state.compare.includes(Number(b.dataset.cmp));
+    b.classList.toggle("on", on);
+    b.setAttribute("aria-pressed", on ? "true" : "false");
+    b.textContent = on ? "✓" : "+";
+  });
+  document.querySelectorAll("tr[data-open]").forEach(tr => {
+    tr.classList.toggle("opened", !!(state.drawerOpen && state.detailId === Number(tr.dataset.open)));
+  });
+}
+
+async function reloadRanking() {
+  await loadRanking();
+  render();
+}
+
+function toggleCompare(id) {
+  const i = state.compare.indexOf(id);
+  if (i >= 0) state.compare.splice(i, 1);
+  else {
+    if (state.compare.length >= 3) { toast("最多对比 3 名球员"); return; }
+    state.compare.push(id);
+  }
+}
+
+async function loadPlayer(id) {
+  if (state.playerCache[id]) return state.playerCache[id];
+  const data = await api("/api/players/" + id);
+  state.playerCache[id] = data;
+  return data;
+}
+
+/* ===================== 详情（右侧滑出档案） ===================== */
+function posPill(p) {
+  return '<span class="pill ' + p + '">' + p + ' · ' + (POS[p] ? POS[p].name : p) + '</span>';
+}
+
+function setHashSilently(hash) {
+  try { history.replaceState(null, "", hash); } catch (e) { /* file:// 等环境忽略 */ }
+}
+
+function openDrawer(id, pos) {
+  state.detailId = id;
+  if (pos) state.detailPos = pos;
+  state.drawerOpen = true;
+  const d = $("#drawer"), bd = $("#drawerBackdrop");
+  d.classList.add("open");
+  d.setAttribute("aria-hidden", "false");
+  bd.hidden = false;
+  requestAnimationFrame(() => bd.classList.add("show"));
+  setHashSilently("#/player/" + id + (state.detailPos ? "/" + state.detailPos : ""));
+  updateCompareButtons();
+  fillDrawer();
+}
+
+function closeDrawer() {
+  if (!state.drawerOpen) return;
+  state.drawerOpen = false;
+  const d = $("#drawer"), bd = $("#drawerBackdrop");
+  d.classList.remove("open");
+  d.setAttribute("aria-hidden", "true");
+  bd.classList.remove("show");
+  setTimeout(() => { if (!state.drawerOpen) bd.hidden = true; }, 200);
+  setHashSilently("#/ranking");
+  updateCompareButtons();
+  const row = document.querySelector('tr[data-open="' + state.detailId + '"]');
+  if (row) row.focus({ preventScroll: true });
+}
+
+async function fillDrawer() {
+  const id = state.detailId;
+  const body = $("#drawerBody");
+  $("#drawerTitle").textContent = "球员档案";
+  $("#drawerSub").textContent = "";
+  body.innerHTML = skeletonTable(5);
+  try {
+    const data = await loadPlayer(id);
+    if (state.detailId !== id) return;
+    const p = data.player;
+    const pos = state.detailPos && POS[state.detailPos] ? state.detailPos : (p.best_pos || "CB");
+    state.detailPos = pos;
+    const bd = data.breakdowns[pos] || [];
+    const playable = new Set(p.playable_groups || []);
+    const maxScore = Math.max(...POS_ORDER.map(x => (p.scores && p.scores[x]) || 0), 1);
+
+    const posRows = POS_ORDER.map(g => {
+      const s = (p.scores && p.scores[g]) || 0;
+      const can = playable.has(g);
+      const isBest = g === p.best_pos;
+      const status = isBest ? '<span class="st-best">最佳</span>' : (can ? '<span class="st-can">能踢</span>' : '<span class="st-not">不能踢</span>');
+      return '<tr class="clickable' + (g === pos ? " sel" : "") + '" data-pos="' + g + '" tabindex="0"><td>' + posPill(g) + "</td><td>" + status +
+        '</td><td class="barcell"><div class="hbar"><i style="width:' + (100 * s / maxScore) + '%" class="' + (can ? "" : "not") + '"></i></div></td>' +
+        '<td class="val num r">' + f2(s) + "</td></tr>";
+    }).join("");
+
+    const bdRows = bd.map(r => {
+      const zero = !r.value;
+      return '<tr class="' + (zero ? "zero" : "") + '"><td>' + esc(r.name) + '</td><td class="num">' + (r.value ?? "—") +
+        '</td><td class="num">' + Number(r.coef).toFixed(2) + '</td><td class="num"><span class="contrib-bar" style="width:' +
+        Math.min(110, (r.contrib || 0) * 8) + 'px"></span>' + f2(r.contrib) + "</td></tr>";
+    }).join("");
+    const total = bd.reduce((s, r) => s + (r.contrib || 0), 0);
+    const shown = (p.scores && p.scores[pos]) || 0;
+
+    const usedKeys = new Set(Object.keys((state.meta && state.meta.coef && state.meta.coef[pos]) || {}));
+    const gkOnly = new Set(["agility", "reflexes", "aerial"]);
+    const attrBoxes = Object.keys(ATTR_NAMES).map(k => {
+      const v = p.attrs ? p.attrs[k] : null;
+      if (v == null && gkOnly.has(k) && pos !== "GK" && !usedKeys.has(k)) return "";
+      return '<div class="attr-box' + (usedKeys.has(k) ? " used" : "") + '"><div class="k">' + ATTR_NAMES[k] +
+        '</div><div class="v">' + (v == null ? "—" : v) + "</div></div>";
+    }).join("");
+    const notes = (p.borrowed_notes || []).map(n => "<li>" + esc(n) + "</li>").join("");
+
+    $("#drawerTitle").innerHTML = esc(p.name) + (p.demo ? ' <span class="pill" style="color:var(--demo-text)">示例</span>' : "");
+    $("#drawerSub").textContent = (p.club_name || "自由球员") + " · " + (p.age ?? "—") + " 岁 · CA " + (p.ca ?? "—") + " / PA " + (p.pa ?? "—");
+    const cmpBtn = $("#drawerCmp");
+    const inCmp = state.compare.includes(p.unique_id);
+    cmpBtn.textContent = inCmp ? "已加入对比" : "加入对比";
+    cmpBtn.classList.toggle("on", inCmp);
+    cmpBtn.setAttribute("aria-pressed", inCmp ? "true" : "false");
+
+    body.innerHTML =
+      '<div class="drawer-score"><span class="v">' + f2(shown) + '</span><span class="l">' + (POS[pos] ? POS[pos].name : pos) + " 贡献分" +
+        (pos === p.best_pos ? " · 最佳位置" : (playable.has(pos) ? "" : " · 不能踢，仅供参考")) + "</span></div>" +
+      '<div class="section-title">各位置贡献分</div>' +
+      '<div class="table-wrap"><table class="pos-table"><thead><tr><th>位置</th><th>状态</th><th></th><th class="r">分数</th></tr></thead><tbody>' + posRows + "</tbody></table></div>" +
+      (notes ? '<div class="alert warn"><b>位置系数说明</b><ul style="margin:6px 0 0;padding-left:18px">' + notes + "</ul></div>" : "") +
+      '<div class="legend"><span><i></i>能踢（计入最佳位置）</span><span><i class="not"></i>不能踢（仅供参考）</span></div>' +
+      '<div class="section-title">属性 × 系数拆解 · ' + (POS[pos] ? POS[pos].name : pos) + "</div>" +
+      '<div class="table-wrap"><table class="bd-table"><thead><tr><th>属性</th><th>数值</th><th>系数</th><th>贡献</th></tr></thead><tbody>' + bdRows +
+      '</tbody><tfoot><tr><td colspan="3">合计</td><td class="num">' + f2(total) + "</td></tr></tfoot></table></div>" +
+      '<div class="kv">' +
+        '<div><span class="k">周薪</span><span class="v">' + fMoney(p.wage) + "</span></div>" +
+        '<div><span class="k">身价</span><span class="v">' + fMoney(p.value) + "</span></div>" +
+        '<div><span class="k">合同到期</span><span class="v">' + esc(p.contract_end || "—") + "</span></div>" +
+        '<div><span class="k">Unique ID</span><span class="v">' + esc(p.unique_id) + "</span></div>" +
+      "</div>" +
+      '<div class="section-title">原始属性（1–20）</div>' +
+      '<p style="color:var(--muted);margin:0 0 8px;font-size:12.5px">描边的是当前拆解位置用到的属性。</p>' +
+      '<div class="attr-grid">' + attrBoxes + "</div>";
+
+    cmpBtn.onclick = () => { toggleCompare(p.unique_id); updateCompareButtons(); fillDrawer(); renderTray(); };
+    body.querySelectorAll("[data-pos]").forEach(tr => {
+      const pick = () => {
+        state.detailPos = tr.dataset.pos;
+        setHashSilently("#/player/" + p.unique_id + "/" + state.detailPos);
+        fillDrawer();
+      };
+      tr.onclick = pick;
+      tr.onkeydown = e => { if (e.key === "Enter") pick(); };
+    });
+  } catch (e) {
+    body.innerHTML = '<div class="empty">' + esc(e.message) + "</div>";
+  }
+}
+
+/* ===================== 对比 ===================== */
+function renderCompare() {
+  return skeletonTable(5);
+}
+
+async function fillCompare() {
+  if (state.compare.length < 2) {
+    $("#view").innerHTML = '<div class="page-head"><div><h2>球员对比</h2><p>从排名页选择 2–3 名球员，绿底为该项最高。</p></div></div>' +
+      emptyState(
+        state.compare.length === 0 ? "还没有对比球员" : "再选 " + (2 - state.compare.length) + " 名即可开始",
+        "在「胜利贡献排名」里点「对比」，或打开球员详情后加入。最多 3 人。",
+        '<a class="btn primary" href="#/ranking" style="text-decoration:none">去排名页挑选</a>'
+      );
+    return;
+  }
+  try {
+    const data = await api("/api/compare?ids=" + state.compare.join(","));
+    const players = data.players;
+    const cards = players.map(p =>
+      '<div class="cmp-col"><button class="btn small rm" data-rm="' + p.unique_id + '">移除</button>' +
+      "<h3>" + esc(shortName(p.name)) + "</h3>" +
+      '<div style="color:var(--muted);font-size:12.5px">' + esc(p.club_name || "") + " · " + (p.age ?? "—") + " 岁</div>" +
+      '<div class="score num" style="color:var(--accent-text)">' + f2(p.best_score) + "</div>" +
+      "<div>" + (p.best_pos ? posPill(p.best_pos, true) : "") + "</div>" +
+      '<div style="margin-top:8px;font-size:12.5px;color:var(--muted)">CA ' + (p.ca ?? "—") + "，周薪 " + fMoney(p.wage) + "，身价 " + fMoney(p.value) + "</div>" +
+      "</div>"
+    ).join("");
+
+    const scoreRows = POS_ORDER.map(g => {
+      const vals = players.map(p => (p.scores && p.scores[g]) || 0);
+      const best = Math.max(...vals);
+      return "<tr><td>" + POS[g].name + "</td>" + vals.map(v =>
+        '<td class="num c' + (v === best && v > 0 ? " best" : "") + '">' + (v === best && v > 0 ? '<span class="best-mark">' + f2(v) + "</span>" : f2(v)) + "</td>"
+      ).join("") + "</tr>";
+    }).join("");
+
+    const attrKeys = ["acceleration","pace","jumping","stamina","anticipation","balance","dribbling","concentration","vision","strength","finishing","agility","reflexes","aerial","determination"];
+    const attrRows = attrKeys.map(k => {
+      const vals = players.map(p => (p.attrs && p.attrs[k]) ?? null);
+      if (vals.every(v => v == null)) return "";
+      const nums = vals.map(v => v == null ? -1 : v);
+      const best = Math.max(...nums);
+      return "<tr><td>" + ATTR_NAMES[k] + "</td>" + vals.map(v =>
+        '<td class="num c' + (v != null && v === best ? " best" : "") + '">' + (v == null ? "—" : (v === best ? '<span class="best-mark">' + v + "</span>" : v)) + "</td>"
+      ).join("") + "</tr>";
+    }).join("");
+
+    $("#view").innerHTML = '<div class="page-head"><div><h2>球员对比</h2><p>每行中下方划线的是该项最高值。</p></div>' +
+      '<div style="display:flex;gap:8px"><a class="btn" href="#/ranking" style="text-decoration:none">返回排名</a><button class="btn" id="clearCmp">清空对比</button></div></div>' +
+      '<div class="cmp-cols" style="grid-template-columns:repeat(' + players.length + ',minmax(0,1fr))">' + cards + "</div>" +
+      '<div class="table-wrap" style="margin-top:18px;background:var(--list)"><table class="cmp-matrix"><thead><tr><th>位置贡献分</th>' +
+      players.map(p => "<th>" + esc(shortName(p.name)) + "</th>").join("") + "</tr></thead><tbody>" + scoreRows +
+      '<tr class="sect"><td colspan="' + (players.length + 1) + '">原始属性</td></tr>' + attrRows +
+      "</tbody></table></div>";
+
+    document.querySelectorAll("[data-rm]").forEach(b => b.onclick = () => {
+      toggleCompare(Number(b.dataset.rm));
+      fillCompare();
+      renderTray();
+    });
+    $("#clearCmp").onclick = () => { state.compare = []; go("ranking"); };
+    renderTray();
+  } catch (e) {
+    $("#view").innerHTML = '<div class="empty">' + esc(e.message) + "</div>";
+  }
+}
+
+/* ===================== 导入 ===================== */
+function renderImport() {
+  const m = state.meta && state.meta.active;
+  let summary;
+  if (m) {
+    summary = '<aside class="save-summary" aria-label="当前存档">' +
+      "<h3>当前存档</h3>" +
+      '<div style="font-size:16px;font-weight:700;word-break:break-all">' + esc(m.file_name) + (m.is_demo ? "（示例）" : "") + "</div>" +
+      '<div class="count" style="margin-top:12px">' + (m.player_count || 0).toLocaleString("zh-CN") + "<small>名球员</small></div>" +
+      "<dl>" +
+        "<dt>游戏版本</dt><dd>" + esc(m.build || "—") + "</dd>" +
+        "<dt>版本验证</dt><dd>" + (m.verified ? "已验证" : "未完整验证") + "</dd>" +
+        (m.game_date ? "<dt>游戏内日期</dt><dd>" + esc(m.game_date) + "</dd>" : "") +
+      "</dl>" +
+      (m.warning ? '<div class="alert warn">' + esc(m.warning) + "</div>" :
+        (m.verified ? '<div class="alert" style="background:rgba(255,255,255,.08);color:#d6dde8">该存档版本与已验证 build 一致。</div>' : "")) +
+      (m.is_demo ? '<div class="alert" style="background:rgba(255,255,255,.08);color:#ffd0cb"><b>示例数据</b>：当前为虚构演示球员。</div>' : "") +
+      '<a class="btn" href="#/ranking" style="text-decoration:none;display:inline-block">查看胜利贡献排名</a>' +
+    "</aside>";
+  } else {
+    summary = '<aside class="save-summary" aria-label="当前存档"><h3>当前存档</h3>' +
+      '<div style="font-size:15px">还没有加载存档。从左侧选择 .fm 文件，或先看示例数据。</div></aside>';
+  }
+
+  const flow = '<ol class="flow">' +
+    "<li><div><b>读取存档</b><p>用 fmsave 读取 .fm，取得全部球员的原始属性、能踢位置、合同、工资、身价和版本号。</p></div></li>" +
+    "<li><div><b>检查版本</b><p>与已验证 build（" + esc((state.meta && state.meta.verified_build) || "") + "）比对，统一位置分组，写入本地快照。</p></div></li>" +
+    "<li><div><b>计算贡献分</b><p>按公开研究 Study 13b 的固定系数，对每个能踢位置分别计算，取最高者为最佳位置。</p></div></li>" +
+    "<li><div><b>排名与对比</b><p>在战术板上选位置查看排名，点球员看拆解，选 2–3 人对比，可导出 CSV。</p></div></li>" +
+  "</ol>";
+
+  const snaps = (state.meta && state.meta.snapshots) || [];
+  const snapList = snaps.length ? '<div class="sub-block"><h3>历史快照</h3><div class="table-wrap"><table><thead><tr><th>文件</th><th>版本</th><th>球员</th><th>状态</th><th></th></tr></thead><tbody>' +
+    snaps.map(s => "<tr><td>" + esc(s.file_name) + (s.is_demo ? "（示例）" : "") + "</td><td>" + esc(s.build || "") +
+      '</td><td class="num">' + (s.player_count || 0).toLocaleString("zh-CN") + "</td><td>" + (s.active ? "当前" : "") +
+      '</td><td style="white-space:nowrap"><button class="btn small" data-act="' + s.id + '"' + (s.active ? " disabled" : "") +
+      '>切换</button> <button class="btn small" data-del="' + s.id + '">删除</button></td></tr>').join("") +
+    "</tbody></table></div></div>" : "";
+
+  return '<div class="page-head"><div><h2>导入存档</h2><p>直接读取 .fm 存档里的球员原始属性（1–20），不是球探估计值。</p></div></div>' +
+    '<div class="import-grid">' +
+      "<div>" +
+        '<div class="drop" id="drop"><div class="big" aria-hidden="true">📁</div><div style="font-size:17px;font-weight:700;margin:6px 0">把 .fm 存档拖到这里</div>' +
+        '<div style="color:var(--muted);font-size:13px">默认位置：文档 \\ Sports Interactive \\ Football Manager 27 \\ games</div>' +
+        '<div style="margin-top:16px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap">' +
+          '<label class="btn primary" style="display:inline-block">选择 .fm 文件<input type="file" id="fileInput" accept=".fm" hidden></label>' +
+          '<button class="btn" id="demoOk">查看示例数据</button>' +
+        "</div>" +
+        '<div style="margin-top:20px;max-width:560px;margin-left:auto;margin-right:auto;text-align:left">' +
+          '<label for="pathInput" style="font-size:12px;color:var(--muted)">或填写本机存档路径</label>' +
+          '<div class="path-row" style="display:flex;gap:8px;margin-top:4px"><input id="pathInput" type="text" style="flex:1;border:1px solid var(--line);border-radius:6px;padding:6px 8px;background:var(--paper)" placeholder="例如 C:\\Users\\你\\Documents\\Sports Interactive\\Football Manager 27\\games\\xxx.fm">' +
+          '<button class="btn" id="pathBtn">解析路径</button></div></div>' +
+        '<div id="importStatus" style="margin-top:12px;color:var(--muted)"></div></div>' +
+        '<div class="sub-block" id="findCard">' +
+          '<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">' +
+            '<div><h3 style="margin:0;font-size:15px">查找本机存档</h3><div style="color:var(--muted);font-size:12.5px;margin-top:2px">在「文档」和 OneDrive 文档下的 Football Manager games 文件夹，以及「下载」文件夹中查找 .fm，不会全盘扫描。</div></div>' +
+            '<button class="btn" id="findBtn">查找本机存档</button>' +
+          '</div><div id="findResult" style="margin-top:10px"></div>' +
+        "</div>" +
+      "</div>" +
+      "<div>" + summary + flow + snapList + "</div>" +
+    "</div>";
+}
+
+function bindImport() {
+  const status = msg => {
+    const el = $("#importStatus");
+    if (!el) return;
+    if (!msg) { el.innerHTML = ""; return; }
+    el.innerHTML = '<div style="color:var(--muted)">' + esc(msg) + '</div><div class="busy-bar" aria-hidden="true"><i></i></div>';
+  };
+  const afterImport = async (res) => {
+    await refreshMeta();
+    toast("已加载 " + (res.player_count || 0) + " 名球员");
+    state.playerCache = {};
+    state.page = 0;
+    go("ranking");
+  };
+  const fi = $("#fileInput"), drop = $("#drop");
+  if (fi) fi.onchange = async () => {
+    if (!fi.files[0]) return;
+    const fd = new FormData();
+    fd.append("file", fi.files[0]);
+    status("正在解析 " + fi.files[0].name + " …");
+    try {
+      const res = await api("/api/import/upload", { method: "POST", body: fd });
+      await afterImport(res);
+    } catch (e) {
+      status("");
+      toast(e.message);
+      const box = drop.parentElement;
+      const err = document.createElement("div");
+      err.className = "alert warn";
+      err.innerHTML = "<b>导入失败：</b>" + esc(e.message);
+      box.appendChild(err);
+    }
+  };
+  if (drop) {
+    ["dragenter","dragover"].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add("over"); }));
+    ["dragleave","drop"].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove("over"); }));
+    drop.addEventListener("drop", e => {
+      const f = e.dataTransfer.files[0];
+      if (!f) return;
+      const dt = new DataTransfer();
+      dt.items.add(f);
+      fi.files = dt.files;
+      fi.dispatchEvent(new Event("change"));
+    });
+  }
+  $("#demoOk") && ($("#demoOk").onclick = async () => {
+    status("加载示例数据…");
+    try {
+      const res = await api("/api/import/demo", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ verified: true }),
+      });
+      await afterImport(res);
+    } catch (e) { toast(e.message); status(""); }
+  });
+  $("#pathBtn") && ($("#pathBtn").onclick = async () => {
+    const path = $("#pathInput").value.trim();
+    if (!path) { toast("请填写路径"); return; }
+    status("正在解析…");
+    try {
+      const res = await api("/api/import/path", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ path }),
+      });
+      await afterImport(res);
+    } catch (e) { toast(e.message); status(""); }
+  });
+  const importByPath = async (path) => {
+    status("正在解析 " + path + " …（大存档约需 20 秒）");
+    try {
+      const res = await api("/api/import/path", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ path }),
+      });
+      await afterImport(res);
+    } catch (e) { toast(e.message); status("导入失败：" + e.message); }
+  };
+  const findBtn = $("#findBtn");
+  if (findBtn) findBtn.onclick = async () => {
+    const box = $("#findResult");
+    findBtn.disabled = true;
+    box.innerHTML = '<div style="color:var(--muted)">正在查找…</div>';
+    try {
+      const data = await api("/api/saves/find");
+      const items = data.items || [];
+      const searched = (data.searched || []).map(x =>
+        '<li>' + esc(x.path) + (x.exists ? "" : ' <span style="color:var(--muted)">（不存在）</span>') + "</li>").join("");
+      const searchedHtml = searched ? '<details style="margin-top:8px;font-size:12.5px;color:var(--muted)"><summary>已查找的位置</summary><ul style="margin:6px 0 0 18px;padding:0">' + searched + "</ul></details>" : "";
+      if (!items.length) {
+        box.innerHTML = '<div class="alert" style="background:var(--panel2);border:1px solid var(--line)">没有在常见位置找到 .fm 存档。可以直接选择文件，或在上方填写存档的完整路径。</div>' + searchedHtml;
+      } else {
+        box.innerHTML = '<div class="table-wrap" style="overflow-x:auto"><table class="find-table"><thead><tr><th>文件名</th><th>完整路径</th><th class="r">大小</th><th>修改时间</th><th>位置</th><th></th></tr></thead><tbody>' +
+          items.map((it, i) => '<tr><td><b>' + esc(it.name) + '</b></td><td style="white-space:normal;word-break:break-all;min-width:260px">' + esc(it.path) +
+            '</td><td class="r num">' + esc(it.size_label || "") + '</td><td>' + esc(it.modified || "") + '</td><td>' + esc(it.location || "") +
+            '</td><td><button class="btn small primary" data-find-import="' + i + '">导入</button></td></tr>').join("") +
+          '</tbody></table></div>' + searchedHtml;
+        box.querySelectorAll("[data-find-import]").forEach(b => b.onclick = (ev) => {
+          ev.stopPropagation();
+          const it = items[Number(b.dataset.findImport)];
+          if (it) importByPath(it.path);
+        });
+        box.querySelectorAll("tbody tr").forEach((tr, i) => tr.onclick = () => {
+          const it = items[i];
+          if (it) importByPath(it.path);
+        });
+      }
+    } catch (e) {
+      box.innerHTML = '<div class="alert warn">查找失败：' + esc(e.message) + "</div>";
+    } finally {
+      findBtn.disabled = false;
+    }
+  };
+  document.querySelectorAll("[data-act]").forEach(b => b.onclick = async () => {
+    await api("/api/snapshots/" + b.dataset.act + "/activate", { method: "POST" });
+    state.playerCache = {};
+    await refreshMeta();
+    toast("已切换快照");
+    go("ranking");
+  });
+  document.querySelectorAll("[data-del]").forEach(b => b.onclick = async () => {
+    if (!confirm("确定删除该快照？")) return;
+    await api("/api/snapshots/" + b.dataset.del, { method: "DELETE" });
+    await refreshMeta();
+    render();
+  });
+}
+
+/* ===================== 权重 ===================== */
+async function fillWeights() {
+  const w = state.weights || await api("/api/weights");
+  state.weights = w;
+  const coef = w.coef;
+  const cols = ["ST","AM","DM","FB","CB"];
+  const rows = ["acceleration","pace","jumping","stamina","anticipation","balance","dribbling","concentration","vision","strength","finishing"];
+  const notes = { strength: "由净胜球 × 0.6 换算", finishing: "由净胜球 × 0.6 换算" };
+  const colMax = {};
+  cols.forEach(c => { colMax[c] = Math.max(...Object.values(coef[c])); });
+  const body = rows.map(k => "<tr><td>" + ATTR_NAMES[k] + (notes[k] ? ' <span style="color:var(--muted);font-size:11.5px">（' + notes[k] + "）</span>" : "") + "</td>" +
+    cols.map(c => {
+      const v = coef[c][k];
+      if (v == null) return '<td class="c na">—</td>';
+      return '<td class="c' + (v === colMax[c] ? " hi" : "") + '">' + Number(v).toFixed(2) + "</td>";
+    }).join("") + "</tr>").join("");
+  const gk = ["agility","reflexes","acceleration","aerial","determination"].map(k =>
+    "<tr><td>" + ATTR_NAMES[k] + '</td><td class="c">' + Number(coef.GK[k]).toFixed(2) + "</td></tr>"
+  ).join("");
+
+  const borrow = Object.entries(w.position_map || {})
+    .filter(([, v]) => !v.covered && v.note)
+    .map(([code, v]) => "<li><b>" + esc(code) + " → " + esc(v.group) + "</b>：" + esc(v.note) + "</li>")
+    .join("");
+
+  const lim = (w.limitations || []).map(x => "<li>" + esc(x) + "</li>").join("");
+
+  $("#view").innerHTML = '<div class="page-head"><div><h2>权重来源</h2><p>贡献分的系数直接取自公开研究，不由模型学习。计算在后端完成。</p></div></div>' +
+    '<div class="card card-pad"><h3>计算公式</h3>' +
+      '<div class="formula">贡献分(球员, 位置) = Σ [ 属性值(i) × 系数(i, 位置) ]</div>' +
+      '<p style="margin:0;color:var(--muted)">系数单位：该位置一名球员某项属性每高 1 级，一个赛季（38 场）多拿的期望积分。门将为实际积分。</p></div>' +
+    '<div class="grid-2" style="grid-template-columns:minmax(0,7fr) minmax(0,4fr)">' +
+      '<div class="card table-wrap"><table class="w-table"><thead><tr><th>属性</th>' + cols.map(c => '<th class="c">' + POS[c].name + "<br>" + c + "</th>").join("") +
+      "</tr></thead><tbody>" + body + "</tbody></table></div>" +
+      '<div style="display:flex;flex-direction:column;gap:16px">' +
+        '<div class="card table-wrap"><table class="w-table"><thead><tr><th>门将属性</th><th class="c">门将 GK<br><span style="font-weight:400">实际积分/赛季</span></th></tr></thead><tbody>' + gk + "</tbody></table></div>" +
+        '<div class="card card-pad"><h3>研究来源</h3><p style="margin:0 0 6px"><b>FM Match Lab · Study 13b</b></p>' +
+        '<a href="' + SOURCE_URL + '" target="_blank" rel="noopener" style="word-break:break-all;font-size:12.5px">' + SOURCE_URL + "</a></div>" +
+      "</div></div>" +
+    '<div class="card card-pad" style="margin-top:16px"><h3>未单独测试的位置（借用规则）</h3><ul class="note-list">' + borrow + "</ul></div>" +
+    '<div class="card card-pad" style="margin-top:16px"><h3>局限与注意事项</h3><ul class="note-list">' + lim + "</ul></div>";
+}
+
+/* ===================== 托盘 & 主渲染 ===================== */
+function compareLabel(id) {
+  const cached = state.playerCache[id];
+  if (cached && cached.name) return cached.name;
+  const row = (state.rows || []).find(r => r.unique_id === id);
+  if (row && row.name) return row.name;
+  return String(id);
+}
+
+function renderTray() {
+  let tray = $("#tray");
+  if (!tray) { tray = document.createElement("div"); tray.id = "tray"; tray.className = "cmp-tray"; document.body.appendChild(tray); }
+  const badge = $("#navCmpCount");
+  badge.hidden = state.compare.length === 0;
+  badge.textContent = state.compare.length;
+  if (state.compare.length === 0 || state.view === "compare") {
+    tray.style.display = "none";
+    document.documentElement.style.setProperty("--tray-space", "0px");
+    return;
+  }
+  tray.style.display = "flex";
+  tray.setAttribute("role", "region");
+  tray.setAttribute("aria-label", "对比栏");
+  const slots = [];
+  for (let i = 0; i < 3; i++) {
+    const id = state.compare[i];
+    if (id == null) {
+      slots.push('<span class="chip empty" style="opacity:.55;border:1px dashed rgba(255,255,255,.4);background:transparent">空位</span>');
+    } else {
+      slots.push('<span class="chip"><span>' + esc(shortName(compareLabel(id))) + '</span><button type="button" data-tray-rm="' + id + '" aria-label="从对比中移除 ' + esc(shortName(compareLabel(id))) + '">×</button></span>');
+    }
+  }
+  tray.innerHTML = '<span class="tray-label">对比 ' + state.compare.length + '/3</span>' + slots.join("") +
+    '<span class="spacer"></span>' +
+    '<button class="btn small" id="trayClear" type="button">清空</button>' +
+    '<button class="btn small primary" id="trayGo"' + (state.compare.length < 2 ? " disabled" : "") + ">" + (state.compare.length < 2 ? "再选 " + (2 - state.compare.length) + " 人" : "开始对比") + "</button>";
+  tray.querySelectorAll("[data-tray-rm]").forEach(b => b.onclick = () => {
+    toggleCompare(Number(b.dataset.trayRm));
+    updateCompareButtons();
+    renderTray();
+  });
+  $("#trayGo").onclick = () => go("compare");
+  $("#trayClear").onclick = () => { state.compare = []; updateCompareButtons(); renderTray(); toast("已清空对比"); };
+  // 预留与托盘等高的底部空间，避免遮住名单和分页
+  requestAnimationFrame(() => {
+    document.documentElement.style.setProperty("--tray-space", (tray.offsetHeight + 8) + "px");
+  });
+}
+
+async function render() {
+  parseHash();
+  document.querySelectorAll(".nav-item").forEach(n => {
+    const k = n.dataset.nav;
+    const on = k === state.view || (state.view === "player" && k === "ranking");
+    n.classList.toggle("active", on);
+    n.setAttribute("aria-current", on ? "page" : "false");
+  });
+  const v = $("#view");
+  if (state.view === "ranking") {
+    if (!state.rows.length && state.meta && state.meta.active && !state.listError) {
+      state.loading = true;
+      v.innerHTML = renderRanking();
+      bindRanking();
+      await loadRanking();
+    }
+    v.innerHTML = renderRanking();
+    bindRanking();
+  } else if (state.view === "player") {
+    // 详情以右侧滑出面板呈现，底下仍是排名名单，保留页码与滚动位置
+    if (!document.querySelector(".scout")) {
+      if (!state.rows.length && state.meta && state.meta.active && !state.listError) {
+        state.loading = true;
+        v.innerHTML = renderRanking();
+        bindRanking();
+        await loadRanking();
+      }
+      v.innerHTML = renderRanking();
+      bindRanking();
+    }
+    if (state.detailId != null && (!state.drawerOpen || state.drawerShownId !== state.detailId)) {
+      state.drawerShownId = state.detailId;
+      openDrawer(state.detailId, state.detailPos);
+    }
+  } else if (state.view === "compare") {
+    v.innerHTML = renderCompare();
+    await fillCompare();
+  } else if (state.view === "import") {
+    v.innerHTML = renderImport();
+    bindImport();
+  } else if (state.view === "weights") {
+    v.innerHTML = skeletonTable(6);
+    await fillWeights();
+  }
+  renderTray();
+}
+
+document.querySelectorAll(".nav-item").forEach(n => n.onclick = () => go(n.dataset.nav));
+window.addEventListener("hashchange", () => {
+  const before = state.view;
+  parseHash();
+  if (state.view === "player") { render(); return; }
+  if (state.drawerOpen) closeDrawer();
+  const keepScroll = before === "player" && state.view === "ranking";
+  const y = window.scrollY;
+  render().then(() => { if (keepScroll) window.scrollTo(0, y); else window.scrollTo(0, 0); });
+});
+
+$("#drawerClose").onclick = () => closeDrawer();
+$("#drawerBackdrop").onclick = () => closeDrawer();
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape" && state.drawerOpen) closeDrawer();
+});
+
+const themeBtn = $("#themeBtn");
+function applyTheme(t) {
+  document.documentElement.dataset.theme = t;
+  themeBtn.textContent = t === "dark" ? "浅色" : "深色";
+  try { localStorage.setItem("fm27-theme", t); } catch (e) {}
+}
+themeBtn.onclick = () => applyTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
+let savedTheme = null;
+try { savedTheme = localStorage.getItem("fm27-theme"); } catch (e) {}
+applyTheme(savedTheme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
+
+(async function boot() {
+  try {
+    await refreshMeta();
+  } catch (e) {
+    console.error(e);
+  }
+  if (!location.hash) {
+    location.hash = state.meta && state.meta.active ? "#/ranking" : "#/import";
+  }
+  await render();
+})();
+
+</script>
+</body>
+</html>
